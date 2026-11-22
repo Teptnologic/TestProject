@@ -3,7 +3,7 @@
 use crate::scenario::{LoadoutConfig, PolicyConfig, Scenario};
 use crate::stats::{MatchResult, Stats};
 use crate::Content;
-use arena_agents::{Idle, Policy, Random, Scripted, StagingView};
+use arena_agents::{Idle, Policy, Random, Scripted, StagingView, Tactics};
 use arena_kernel::*;
 use arena_modes::{rank, GameMode, MatchInfo, Outcome, Respawner, Status, TeamInfo};
 use serde::{Deserialize, Serialize};
@@ -49,6 +49,10 @@ fn make_policy(cfg: PolicyConfig, content: &Content, unit: UnitId, seed: u64) ->
             Some(script) => Box::new(Scripted::new(script.clone())),
             None => Box::new(Scripted::new(Default::default())),
         },
+        PolicyConfig::ScriptedBasic => Box::new(Scripted::with_tactics(
+            content.pack.ai.get(&unit).cloned().unwrap_or_default(),
+            Tactics::BASIC,
+        )),
         PolicyConfig::Idle => Box::new(Idle),
         PolicyConfig::Random => Box::new(Random::new(seed)),
     }

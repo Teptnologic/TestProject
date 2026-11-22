@@ -187,3 +187,28 @@ fn an_outside_driver_can_play_through_observations() {
     }
     assert!(accepted > 1000, "only {accepted} commands were legal");
 }
+
+#[test]
+fn both_scripted_bots_are_deterministic_and_differ() {
+    let (content, mut scenario) = load("3v3_points.yaml");
+    let smart = Match::new(&content, &scenario, 3).unwrap().run();
+    for member in scenario.teams.iter_mut().flat_map(|t| &mut t.members) {
+        member.policy = PolicyConfig::ScriptedBasic;
+    }
+    let mut first = Match::new(&content, &scenario, 3).unwrap();
+    let basic = first.run();
+    let replay = first.replay().clone();
+    let again = Match::new(&content, &scenario, 3).unwrap().run();
+    assert_eq!(
+        basic.state_hash, again.state_hash,
+        "basic bot: same seed, same match"
+    );
+    let replayed = Match::from_replay(&content, &scenario, &replay)
+        .unwrap()
+        .run_replay(&replay);
+    assert_eq!(basic.state_hash, replayed.state_hash, "basic bot: replay");
+    assert_ne!(
+        smart.state_hash, basic.state_hash,
+        "the tactics change play"
+    );
+}

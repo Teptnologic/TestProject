@@ -10,7 +10,7 @@
 pub mod obs;
 mod scripted;
 
-pub use scripted::Scripted;
+pub use scripted::{Scripted, Tactics};
 
 use arena_kernel::{
     Command, Defs, EntityId, PerkId, Rng, Ruleset, Target, TargetKind, UnitId, World,

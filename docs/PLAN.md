@@ -34,8 +34,9 @@ Known gaps inside M0–M7, in rough priority order:
   nexus, 13 items and Ignite. No runes yet.
 - **Ruleset**: no lifesaving effects, stasis, assists, conditional modifiers
   evaluated on read, wind-up modifier, or multiplicative tenacity.
-- **Scripted AI**: nearest-target, rule list, optional kiting. No skillshot
-  leading or dodging, no focus fire, no retreating.
+- **Scripted AI**: rule list plus focus fire, retreating, dodging and
+  skillshot leading (the original bot remains as `scripted_basic`). No
+  per-team commander, baiting or held crowd control; thresholds are fixed.
 - **Kernel**: no spatial index (fine at this scale), no attachment effect in
   data, team relations are simply "different team = hostile".
 - **Snapshots**: the world serialises; mode and policy state only clone.

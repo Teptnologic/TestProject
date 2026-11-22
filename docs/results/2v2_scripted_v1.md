@@ -17,7 +17,7 @@ League of Legends. Read the limits below before quoting it.
   That gives 55 possible teams of two, duplicates allowed.
 - **Match:** level 6, 3,000 gold, each unit buys its pack build, last team
   standing, 120 s timeout, open 3000 × 2000 map.
-- **Bot:** the scripted bot as of commit `35f2f4f`. It picks the nearest
+- **Bot:** the scripted bot as of commit `35f2f4f`, now `policy: scripted_basic`. It picks the nearest
   enemy, uses the first ability in its rule list whose condition holds,
   otherwise attacks; marksmen and mages back off between attacks. It never
   retreats, never focuses a target and never dodges.
@@ -33,7 +33,7 @@ Reproduce from the repository root:
 
 ```bash
 cargo build --release
-python3 tools/roundrobin/roundrobin.py run --runs 200 --out docs/results/2v2_scripted_v1.json
+python3 tools/roundrobin/roundrobin.py run --runs 200 --bot scripted_basic --out docs/results/2v2_scripted_v1.json
 python3 tools/roundrobin/roundrobin.py report docs/results/2v2_scripted_v1.json
 ```
 

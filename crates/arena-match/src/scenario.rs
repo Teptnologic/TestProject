@@ -117,9 +117,13 @@ impl Default for LoadoutConfig {
 #[derive(Clone, Copy, Debug, Default, Deserialize)]
 #[serde(rename_all = "snake_case")]
 pub enum PolicyConfig {
-    /// The rule-following bot described by the pack's AI hints.
+    /// The rule-following bot described by the pack's AI hints, with focus
+    /// fire, retreating, dodging and skillshot leading.
     #[default]
     Scripted,
+    /// The same bot without those tactics: nearest target, never retreats,
+    /// never dodges, aims where the enemy stands.
+    ScriptedBasic,
     Idle,
     Random,
 }

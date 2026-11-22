@@ -49,10 +49,10 @@ teams:
 {teams}"""
 
 
-def scenario(blue, red, pack):
+def scenario(blue, red, pack, policy="scripted"):
     def team(name, comp, x):
         members = "\n".join(
-            f"      - {{ unit: {u}, level: 6, gold: 3000, spawn: [{x}, {y}], loadout: policy }}"
+            f"      - {{ unit: {u}, level: 6, gold: 3000, spawn: [{x}, {y}], loadout: policy, policy: {policy} }}"
             for u, y in zip(comp, (900, 1100))
         )
         return f"  - name: {name}\n    members:\n{members}\n"
@@ -81,7 +81,7 @@ def run(args):
         i, (blue, red) = job
         path = os.path.join(tmp, f"{i}.yaml")
         with open(path, "w") as f:
-            f.write(scenario(blue, red, pack))
+            f.write(scenario(blue, red, pack, args.bot))
         out = subprocess.run(
             [arena, "batch", path, "--runs", str(args.runs), "--seed", str(1 + i * args.runs), "--json"],
             capture_output=True, text=True, check=True,
@@ -99,7 +99,7 @@ def run(args):
             if n % 500 == 0 or n == len(jobs):
                 print(f"{n}/{len(jobs)} pairings, {time.time() - started:.0f} s", file=sys.stderr)
     os.rmdir(tmp)
-    meta = {"champions": champions, "runs_per_side": args.runs, "roles": {c: ROLES[c] for c in champions}}
+    meta = {"champions": champions, "runs_per_side": args.runs, "roles": {c: ROLES[c] for c in champions}, "bot": args.bot}
     with open(args.out, "w") as f:
         json.dump({"meta": meta, "results": results}, f, separators=(",", ":"))
     print(f"wrote {args.out}", file=sys.stderr)
@@ -200,6 +200,8 @@ def main():
     p.add_argument("--runs", type=int, default=200, help="games per ordered pairing (per side)")
     p.add_argument("--jobs", type=int, default=2, help="pairings played at once (each batch is itself parallel)")
     p.add_argument("--champions", help="comma-separated subset (default: all in ROLES)")
+    p.add_argument("--bot", default="scripted", choices=["scripted", "scripted_basic"],
+                   help="scripted: with focus fire, retreat, dodging, leading; scripted_basic: without")
     p.add_argument("--out", required=True)
     p.set_defaults(func=run)
     p = sub.add_parser("report", help="print the analysis as Markdown")
